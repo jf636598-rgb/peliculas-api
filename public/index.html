@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Películas</title>
+
+    <style>
+
+        body{
+            font-family: Arial;
+            background: #121212;
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+
+        h1{
+            margin-bottom: 20px;
+        }
+
+        input{
+            padding: 10px;
+            width: 250px;
+            border-radius: 5px;
+            border: none;
+        }
+
+        button{
+            padding: 10px;
+            border: none;
+            background: #ff3d00;
+            color: white;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+
+        #resultado{
+            margin-top: 30px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .card{
+            background: #1e1e1e;
+            padding: 15px;
+            border-radius: 10px;
+            width: 200px;
+            transition: 0.3s;
+        }
+
+        .card:hover{
+            transform: scale(1.05);
+        }
+
+        img{
+            width: 100%;
+            border-radius: 10px;
+        }
+
+    </style>
+
+</head>
+<body>
+
+<h1>🎬 Buscar Películas</h1>
+
+<input type="text" id="busqueda" placeholder="Ej: batman">
+<button onclick="buscar()">Buscar</button>
+
+<div id="resultado"></div>
+
+<script>
+
+async function buscar(){
+
+    const nombre = document.getElementById("busqueda").value;
+
+    const res = await fetch(`/peliculas/${nombre}`);
+    const data = await res.json();
+
+    const contenedor = document.getElementById("resultado");
+    contenedor.innerHTML = "";
+
+    if(data.Search){
+
+        data.Search
+            .filter(p => p.Type === "movie" && p.Poster !== "N/A")
+            .sort((a, b) => b.Year - a.Year)
+            .forEach(p => {
+
+                contenedor.innerHTML += `
+                    <div class="card">
+                        <h3>${p.Title}</h3>
+                        <img src="${p.Poster}">
+                        <p>${p.Year}</p>
+                    </div>
+                `;
+            });
+
+    }else{
+        contenedor.innerHTML = "<h2>No se encontraron resultados</h2>";
+    }
+}
+document.getElementById("busqueda").addEventListener("keypress", function(e){
+    if(e.key === "Enter"){
+        buscar();
+    }
+});
+</script>
+
+</body>
+</html>
